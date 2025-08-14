@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Study: The Lessons of Genesis 23</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutrals -->
+    <!-- Application Structure Plan: The application is structured into four thematic, non-linear sections (The Story, The Significance, The Legacy, The Application) accessible via a top navigation bar. This dashboard-like approach was chosen to break down the dense report into digestible, user-driven modules. It prioritizes exploration over linear reading, allowing users to engage with narrative, analysis, and application in the order they prefer. Key interactions include a clickable narrative timeline, a hover-able tomb diagram, and interactive charts to make abstract concepts tangible and improve user engagement and comprehension. -->
+    <!-- Visualization & Content Choices: 
+        1. Narrative Flow (HTML/CSS): Report Info -> The story's sequence. Goal -> Organize. Viz -> A styled flexbox timeline. Interaction -> Click to reveal details. Justification -> Visually structures the narrative events for clarity.
+        2. Family Tomb Diagram (HTML/CSS): Report Info -> Table 1 (who is buried). Goal -> Inform/Organize. Viz -> Nested divs representing the cave. Interaction -> Hover to show tooltips. Justification -> More engaging and spatially intuitive than a static table.
+        3. Legal Parallels Chart (Chart.js Bar Chart): Report Info -> Table 2 (legal practices). Goal -> Compare. Viz -> Bar chart comparing ancient and modern principles. Interaction -> Tooltips on hover. Justification -> Visualizes the connection between ancient ethics and modern law, making the concept more impactful.
+        4. Key Figures Cards & Application Grid (HTML/CSS): Report Info -> Textual descriptions. Goal -> Inform/Relate. Viz -> Styled cards. Interaction -> Subtle hover effects. Justification -> Breaks down complex text into scannable, visually appealing units.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 50vh;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+        .nav-link {
+            transition: color 0.3s, border-bottom-color 0.3s;
+        }
+        .nav-link.active {
+            color: #a16207; /* amber-700 */
+            border-bottom-color: #a16207;
+        }
+        .step-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+        }
+        .step-content.open {
+            max-height: 500px;
+            padding-top: 1rem;
+            padding-bottom: 1rem;
+        }
+        .tomb-person-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .tomb-person:hover .tomb-person-tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-stone-200">
+        <nav class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex-shrink-0">
+                    <h1 class="text-xl font-bold text-amber-800">Genesis 23</h1>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#story" class="nav-link text-stone-600 hover:text-amber-700 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">The Story</a>
+                        <a href="#significance" class="nav-link text-stone-600 hover:text-amber-700 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">The Significance</a>
+                        <a href="#legacy" class="nav-link text-stone-600 hover:text-amber-700 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">The Legacy</a>
+                        <a href="#application" class="nav-link text-stone-600 hover:text-amber-700 px-3 py-2 rounded-md text-sm font-medium border-b-2 border-transparent">The Application</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-12">
+
+        <section id="intro" class="text-center mb-16">
+            <h2 class="text-3xl md:text-4xl font-bold tracking-tight text-stone-900 mb-4">An Enduring Blueprint for Faith and Conduct</h2>
+            <p class="max-w-3xl mx-auto text-lg text-stone-600">
+                Genesis 23 is more than an ancient burial record. It's a pivotal story of faith, integrity, and foresight. This interactive experience explores the narrative, its profound significance, and its timeless lessons for our world today.
+            </p>
+        </section>
+
+        <section id="story" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h3 class="text-2xl md:text-3xl font-bold text-stone-900">The Narrative Unfolds</h3>
+                <p class="mt-2 text-md text-stone-600 max-w-2xl mx-auto">A personal tragedy for Abraham becomes the first tangible fulfillment of a divine promise. Click each step to explore the key events of this foundational transaction.</p>
+            </div>
+            <div id="narrative-container" class="space-y-6">
+            </div>
+        </section>
+
+        <section id="significance" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h3 class="text-2xl md:text-3xl font-bold text-stone-900">The Deeper Meaning</h3>
+                <p class="mt-2 text-md text-stone-600 max-w-2xl mx-auto">The purchase of a simple burial plot carries immense weight. It's a theological statement, a historical anchor, and a cultural touchstone.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Theological Significance</h4>
+                    <p class="text-stone-600">This was the first physical foothold in the Promised Land, a down payment on God's covenant. It demonstrates faith in a future inheritance and showcases divine providence working through responsible human action. Abraham's purchase wasn't a lack of faith; it was faith in action.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Historical & Cultural Context</h4>
+                    <p class="text-stone-600">The detailed negotiation aligns perfectly with known Hittite and ancient Near Eastern legal customs, grounding the story in historical reality. Abraham, a "foreigner," earns the title "mighty prince" not through power, but through integrity and respect for local traditions.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">A Reputation of Integrity</h4>
+                    <p class="text-stone-600">Abraham's insistence on paying the full 400 shekels, refusing a gift, cemented his reputation. This act of profound integrity ensured an undisputed legal title and served as a powerful witness to the character of the God he served, earning him respect that transcended cultural lines.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="legacy" class="mb-20 scroll-mt-20">
+            <div class="text-center mb-12">
+                <h3 class="text-2xl md:text-3xl font-bold text-stone-900">The Legacy of Machpelah</h3>
+                <p class="mt-2 text-md text-stone-600 max-w-2xl mx-auto">The Cave of Machpelah in Hebron became more than a tomb; it became a sacred anchor for a people's hope and identity. Hover over each name to see their significance.</p>
+            </div>
+            <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md border border-stone-200">
+                <div id="tomb-diagram" class="bg-stone-100 border-2 border-stone-300 rounded-lg p-4 text-center">
+                    <h4 class="font-bold text-lg text-stone-700 mb-4">The Cave of Machpelah</h4>
+                    <div class="space-y-3">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="application" class="scroll-mt-20">
+            <div class="text-center mb-12">
+                <h3 class="text-2xl md:text-3xl font-bold text-stone-900">Timeless Lessons, Modern Application</h3>
+                <p class="mt-2 text-md text-stone-600 max-w-2xl mx-auto">Abraham's actions provide a blueprint for ethical conduct that remains profoundly relevant today. The principles from his transaction are foundational to modern legal and business practices.</p>
+            </div>
+            <div class="bg-white p-4 sm:p-6 rounded-lg shadow-sm border border-stone-200 mb-12">
+                <div class="chart-container">
+                    <canvas id="legalParallelsChart"></canvas>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Ethical Business</h4>
+                    <p class="text-stone-600">Insist on fairness, transparency, and clear, documented agreements. Avoid exploiting generosity and build trust through integrity. A good name is your most valuable asset.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Intercultural Relations</h4>
+                    <p class="text-stone-600">Navigate diversity with respect and cultural sensitivity. True influence comes from consistent, principled conduct, which builds bridges and earns cooperation.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Faith & Patience</h4>
+                    <p class="text-stone-600">Trust in long-term vision, even when fulfillment seems distant. Act responsibly in the present, knowing that great promises often unfold incrementally over generations.</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Planning & Foresight</h4>
+                    <p class="text-stone-600">Consider your legacy. Make provisions that secure a foundation for future generations, whether in family, business, or community. Think beyond your own lifetime.</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Honoring the Departed</h4>
+                    <p class="text-stone-600">The story reinforces the universal human need for dignified burial and remembrance, a practice that connects generations and honors life.</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-sm border border-stone-200">
+                    <h4 class="font-bold text-lg text-amber-800 mb-2">Land & Stewardship</h4>
+                    <p class="text-stone-600">The careful acquisition of land for burial reflects a deep connection to place and a respect for the earth, resonating with modern calls for environmental stewardship.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-100 border-t border-stone-200 mt-20">
+        <div class="container mx-auto py-6 px-4 sm:px-6 lg:px-8 text-center text-stone-500 text-sm">
+            <p>Interactive study based on the analysis of Genesis 23.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const narrativeData = [
+                { title: 'A Great Loss', content: "Sarah dies at the age of 127 in Hebron. Abraham, in deep grief, mourns for his beloved wife, a poignant display of his love and humanity." },
+                { title: 'A Humble Request', content: "As a 'foreigner and sojourner,' Abraham approaches the local Hittites to request a permanent burial place, showing respect for their ownership of the land." },
+                { title: 'A Generous Offer', content: "The Hittites, recognizing Abraham as a 'mighty prince,' offer him the choicest of their tombs for free, a testament to the reputation his integrity had earned him." },
+                { title: 'An Insistent Purchase', content: "Abraham respectfully declines the gift, insisting on paying the full price for a specific property: the Cave of Machpelah, owned by Ephron." },
+                { title: 'A Public Transaction', content: "To ensure an undisputed legal title, Abraham weighs out 400 shekels of silver in public, at the city gate, with witnesses present, adhering to all legal customs." },
+                { title: 'A Final Resting Place', content: "With the purchase legally secured, Abraham buries Sarah in the cave, establishing the first piece of the Promised Land for his descendants and a sacred family tomb." }
+            ];
+
+            const narrativeContainer = document.getElementById('narrative-container');
+            narrativeData.forEach((step, index) => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'bg-white p-4 rounded-lg shadow-sm border border-stone-200 cursor-pointer';
+                stepEl.innerHTML = `
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-lg text-stone-800">${index + 1}. ${step.title}</h4>
+                        <span class="text-amber-700 transform transition-transform duration-300">▼</span>
+                    </div>
+                    <div class="step-content text-stone-600 px-1">
+                        <p>${step.content}</p>
+                    </div>
+                `;
+                narrativeContainer.appendChild(stepEl);
+
+                stepEl.addEventListener('click', () => {
+                    const content = stepEl.querySelector('.step-content');
+                    const icon = stepEl.querySelector('span');
+                    const isOpen = content.classList.contains('open');
+
+                    document.querySelectorAll('.step-content.open').forEach(openContent => {
+                        openContent.classList.remove('open');
+                        openContent.previousElementSibling.querySelector('span').style.transform = 'rotate(0deg)';
+                    });
+                    
+                    if (!isOpen) {
+                        content.classList.add('open');
+                        icon.style.transform = 'rotate(180deg)';
+                    }
+                });
+            });
+
+            const tombData = [
+                { name: 'Sarah', significance: 'The first to be buried, marking the first land acquisition.' },
+                { name: 'Abraham', significance: 'The patriarch, buried in the land promised to him.' },
+                { name: 'Isaac & Rebekah', significance: 'The second generation, continuing the covenantal line.' },
+                { name: 'Jacob & Leah', significance: 'The third generation, fathers of the tribes of Israel.' },
+                { name: 'Adam & Eve (Tradition)', significance: 'Connects the site to the very beginning of humanity.' }
+            ];
+
+            const tombContainer = document.querySelector('#tomb-diagram .space-y-3');
+            tombData.forEach(person => {
+                const personEl = document.createElement('div');
+                personEl.className = 'tomb-person relative bg-white border border-stone-300 rounded p-2 text-stone-700 font-medium cursor-default';
+                personEl.innerHTML = `
+                    <span>${person.name}</span>
+                    <div class="tomb-person-tooltip absolute bottom-full mb-2 w-48 bg-stone-800 text-white text-xs rounded py-1 px-2 text-center z-10 left-1/2 -translate-x-1/2">
+                        ${person.significance}
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-stone-800"></div>
+                    </div>
+                `;
+                tombContainer.appendChild(personEl);
+            });
+
+            const legalCtx = document.getElementById('legalParallelsChart').getContext('2d');
+            const legalParallelsChart = new Chart(legalCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Public Transaction', 'Witnesses', 'Full Payment', 'Formal Deed'],
+                    datasets: [{
+                        label: 'Principle',
+                        data: [90, 85, 95, 80],
+                        backgroundColor: 'rgba(161, 98, 7, 0.6)', // amber-700 with opacity
+                        borderColor: 'rgba(161, 98, 7, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            display: false,
+                            max: 100
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 14,
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Abraham\'s Actions vs. Modern Legal Principles',
+                            font: {
+                                size: 16
+                            },
+                            padding: {
+                                bottom: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const tooltips = {
+                                        'Public Transaction': 'Corresponds to Public Record / Notarization',
+                                        'Witnesses': 'Corresponds to Witness Signatures',
+                                        'Full Payment': 'Corresponds to Fair Market Value / Clear Title',
+                                        'Formal Deed': 'Corresponds to Deed of Title / Contract'
+                                    };
+                                    return tooltips[context.label] || '';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, { rootMargin: '-50% 0px -50% 0px' });
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+
+</body>
+</html>
